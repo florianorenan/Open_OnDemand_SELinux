@@ -1,0 +1,47 @@
+Ideal installation order with SELinux enabled for Open OnDemand
+
+1. Install dependencies and enable modules
+
+sudo dnf config-manager --set-enabled crb
+sudo dnf install epel-release
+sudo dnf module enable ruby:3.3 nodejs:20
+
+2. Add the repository and install Open OnDemand
+sudo dnf install https://yum.osc.edu/ondemand/4.0/ondemand-release-web-4.0-1.el9.noarch.rpm
+sudo dnf install ondemand
+
+Stop here!
+
+Do not start httpd or ondemand-dex yet.
+
+3. Configure the portal and authentication
+
+Create/edit the files normally:
+
+/etc/ood/config/ood_portal.yml
+
+/etc/httpd/conf.d/ood-portal.conf
+
+/etc/ood/.htpasswd
+
+4. Run the SELinux script (important)
+
+sudo chmod +x ood_selinux_setup.sh
+sudo ./ood_selinux_setup.sh
+
+Create and apply the correct SELinux contexts and permissions before Apache attempts to access the OOD directories.
+
+5. Start the services
+
+After the script finishes:
+
+sudo systemctl enable httpd
+sudo systemctl start httpd
+
+(The ondemand-dex service is optional — only if using OIDC login.)
+
+6. Test the portal
+
+Open your browser:
+
+http://localhost/
